@@ -1,0 +1,432 @@
+-- REAPER HUB | FULL GUI
+local P = game:GetService("Players")
+local U = game:GetService("UserInputService")
+local L = P.LocalPlayer
+local G = L:WaitForChild("PlayerGui")
+
+if G:FindFirstChild("ReaperHub") then
+    G.ReaperHub:Destroy()
+end
+
+-- THEME
+local C = Color3.fromRGB(245,48,58)
+local dark = Color3.fromRGB(24,5,8)
+local panel = Color3.fromRGB(42,10,14)
+local card = Color3.fromRGB(68,16,22)
+local white = Color3.new(1,1,1)
+local gray = Color3.fromRGB(150,120,125)
+local cyan = Color3.fromRGB(80,220,255)
+local blue = Color3.fromRGB(60,130,255)
+
+-- HELPERS
+local function corner(o,r)
+    local x=Instance.new("UICorner",o)
+    x.CornerRadius=UDim.new(0,r)
+end
+
+local function stroke(o,color,thickness,transparency)
+    local x=Instance.new("UIStroke",o)
+    x.Color=color or C
+    x.Thickness=thickness or 1
+    x.Transparency=transparency or 0
+    return x
+end
+
+local function btn(p,t,y,h)
+    local b=Instance.new("TextButton",p)
+    b.Size=UDim2.new(1,-12,0,h or 34)
+    b.Position=UDim2.fromOffset(6,y)
+    b.Text=t
+    b.TextColor3=white
+    b.BackgroundColor3=card
+    b.Font=Enum.Font.GothamBold
+    b.TextSize=12
+    b.AutoButtonColor=false
+    corner(b,9)
+    stroke(b,C)
+    return b
+end
+
+local function label(p,t,s,color,bold,align)
+    local l=Instance.new("TextLabel",p)
+    l.BackgroundTransparency=1
+    l.Text=t
+    l.TextColor3=color or white
+    l.Font=bold and Enum.Font.GothamBold or Enum.Font.Gotham
+    l.TextSize=s or 12
+    l.TextXAlignment=align or Enum.TextXAlignment.Left
+    return l
+end
+
+-- ROOT
+local gui=Instance.new("ScreenGui")
+gui.Name="ReaperHub"
+gui.ResetOnSpawn=false
+gui.Parent=G
+
+-- FLOATING BUTTON
+local orb=Instance.new("TextButton",gui)
+orb.Size=UDim2.fromOffset(56,56)
+orb.Position=UDim2.new(0,22,.5,-28)
+orb.BackgroundColor3=dark
+orb.Text="R"
+orb.TextColor3=C
+orb.TextSize=23
+orb.Font=Enum.Font.GothamBlack
+orb.AutoButtonColor=false
+corner(orb,99)
+stroke(orb,C,2)
+
+-- MAIN GUI
+local main=Instance.new("Frame",gui)
+main.Size=UDim2.fromOffset(560,340)
+main.Position=UDim2.new(.5,-280,.42,-170)
+main.BackgroundColor3=dark
+main.Visible=false
+corner(main,18)
+stroke(main,C,2)
+
+-- HEADER
+local header=Instance.new("Frame",main)
+header.Size=UDim2.new(1,0,0,64)
+header.BackgroundColor3=panel
+corner(header,18)
+
+local title=label(header,"REAPER HUB",22,C,true)
+title.Size=UDim2.new(1,0,0,38)
+title.Position=UDim2.fromOffset(18,5)
+title.Font=Enum.Font.GothamBlack
+
+local close=btn(header,"×",15,30)
+close.Size=UDim2.fromOffset(30,30)
+close.Position=UDim2.new(1,-40,0,15)
+
+-- SIDEBAR
+local side=Instance.new("Frame",main)
+side.Position=UDim2.fromOffset(14,74)
+side.Size=UDim2.fromOffset(185,250)
+side.BackgroundColor3=panel
+corner(side,12)
+
+-- CONTENT
+local area=Instance.new("Frame",main)
+area.Position=UDim2.fromOffset(207,74)
+area.Size=UDim2.fromOffset(339,250)
+area.BackgroundColor3=panel
+corner(area,12)
+
+-- PAGES
+local pages={}
+for _,n in ipairs({"Home","Combat","Movement","Settings"}) do
+    local p=Instance.new("Frame",area)
+    p.Size=UDim2.fromScale(1,1)
+    p.BackgroundTransparency=1
+    p.Visible=false
+    pages[n]=p
+end
+
+local function show(n)
+    for k,v in pairs(pages) do
+        v.Visible=k==n
+    end
+end
+
+for i,n in ipairs({"Home","Combat","Movement","Settings"}) do
+    local b=btn(side,n,8+(i-1)*43)
+    b.MouseButton1Click:Connect(function()
+        show(n)
+    end)
+end
+
+-- HOME
+local welcome=label(
+    pages.Home,
+    "WELCOME TO REAPER HUB",
+    20,C,true
+)
+welcome.Size=UDim2.new(1,-20,0,40)
+welcome.Position=UDim2.fromOffset(12,65)
+
+local subtitle=label(
+    pages.Home,
+    "The best script in the world.",
+    13,white,false
+)
+subtitle.Size=UDim2.new(1,-20,0,25)
+subtitle.Position=UDim2.fromOffset(12,108)
+
+-- MOVEMENT
+local movement=pages.Movement
+
+local moveTitle=label(movement,"MOVEMENT",16,C,true)
+moveTitle.Position=UDim2.fromOffset(12,7)
+moveTitle.Size=UDim2.new(1,-24,0,25)
+
+-- SPEED TOGGLE
+local speedEnabled=false
+local selectedSpeed=16
+
+local speedToggle=btn(movement,"SPEED: OFF",38,35)
+
+local function getHumanoid()
+    local char=L.Character
+    return char and char:FindFirstChildOfClass("Humanoid")
+end
+
+local function updateSpeed()
+    local hum=getHumanoid()
+    if hum then
+        hum.WalkSpeed=speedEnabled and selectedSpeed or 16
+    end
+end
+
+speedToggle.MouseButton1Click:Connect(function()
+    speedEnabled=not speedEnabled
+    speedToggle.Text=speedEnabled and "SPEED: ON" or "SPEED: OFF"
+    updateSpeed()
+end)
+
+-- SPEED SLIDER
+local speedLabel=label(
+    movement,"SPEED: 16",11,white,true
+)
+speedLabel.Position=UDim2.fromOffset(12,82)
+speedLabel.Size=UDim2.new(1,-24,0,20)
+
+local speedTrack=Instance.new("Frame",movement)
+speedTrack.Position=UDim2.fromOffset(12,110)
+speedTrack.Size=UDim2.new(1,-24,0,10)
+speedTrack.BackgroundColor3=dark
+corner(speedTrack,5)
+
+local speedFill=Instance.new("Frame",speedTrack)
+speedFill.Size=UDim2.new(0,0,1,0)
+speedFill.BackgroundColor3=C
+corner(speedFill,5)
+
+local speedKnob=Instance.new("Frame",speedTrack)
+speedKnob.Size=UDim2.fromOffset(18,18)
+speedKnob.Position=UDim2.new(0,-9,.5,-9)
+speedKnob.BackgroundColor3=white
+corner(speedKnob,10)
+stroke(speedKnob,C)
+
+local draggingSpeed=false
+
+local function setSpeedFromX(x)
+    local w=speedTrack.AbsoluteSize.X
+    if w<=0 then return end
+    local r=math.clamp(x/w,0,1)
+    selectedSpeed=math.floor(1+r*99+0.5)
+    speedLabel.Text="SPEED: "..selectedSpeed
+    speedFill.Size=UDim2.new(r,0,1,0)
+    speedKnob.Position=UDim2.new(r,-9,.5,-9)
+    updateSpeed()
+end
+
+speedTrack.InputBegan:Connect(function(i)
+    if i.UserInputType==Enum.UserInputType.MouseButton1
+    or i.UserInputType==Enum.UserInputType.Touch then
+        draggingSpeed=true
+        setSpeedFromX(i.Position.X-speedTrack.AbsolutePosition.X)
+    end
+end)
+
+U.InputChanged:Connect(function(i)
+    if draggingSpeed and
+    (i.UserInputType==Enum.UserInputType.MouseMovement
+    or i.UserInputType==Enum.UserInputType.Touch) then
+        setSpeedFromX(i.Position.X-speedTrack.AbsolutePosition.X)
+    end
+end)
+
+U.InputEnded:Connect(function(i)
+    if i.UserInputType==Enum.UserInputType.MouseButton1
+    or i.UserInputType==Enum.UserInputType.Touch then
+        draggingSpeed=false
+    end
+end)
+
+-- INFINITE JUMP
+local infiniteJump=false
+
+local jumpToggle=btn(
+    movement,"INFINITE JUMP: OFF",145,36
+)
+
+jumpToggle.MouseButton1Click:Connect(function()
+    infiniteJump=not infiniteJump
+    jumpToggle.Text=infiniteJump
+        and "INFINITE JUMP: ON"
+        or "INFINITE JUMP: OFF"
+end)
+
+U.JumpRequest:Connect(function()
+    if infiniteJump then
+        local hum=getHumanoid()
+        if hum then
+            hum:ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+    end
+end)
+
+L.CharacterAdded:Connect(function()
+    task.wait(.3)
+    updateSpeed()
+end)
+
+-- SETTINGS / THEMES
+local settings=pages.Settings
+
+local settingsTitle=label(settings,"GUI THEMES",16,C,true)
+settingsTitle.Position=UDim2.fromOffset(12,8)
+settingsTitle.Size=UDim2.new(1,-24,0,25)
+
+local themes={
+    Red=Color3.fromRGB(245,48,58),
+    Pink=Color3.fromRGB(255,80,180),
+    Purple=Color3.fromRGB(150,80,255),
+    Blue=Color3.fromRGB(60,130,255),
+    Cyan=Color3.fromRGB(80,220,255),
+    Green=Color3.fromRGB(60,210,120),
+    Gold=Color3.fromRGB(255,190,50),
+    White=Color3.fromRGB(240,240,240)
+}
+
+local themeObjects={}
+
+local function registerTheme(o)
+    table.insert(themeObjects,o)
+end
+
+registerTheme(main)
+registerTheme(header)
+registerTheme(side)
+registerTheme(area)
+registerTheme(title)
+registerTheme(orb)
+registerTheme(welcome)
+registerTheme(moveTitle)
+registerTheme(settingsTitle)
+registerTheme(speedFill)
+registerTheme(speedKnob)
+
+local function setTheme(name)
+    local color=themes[name]
+    if not color then return end
+
+    C=color
+
+    for _,o in ipairs(themeObjects) do
+        if o:IsA("UIStroke") then
+            o.Color=color
+        elseif o:IsA("GuiObject") then
+            if o==main or o==header or o==side or o==area then
+                o.BackgroundColor3=color
+            elseif o:IsA("TextLabel") or o:IsA("TextButton") then
+                o.TextColor3=color
+            else
+                o.BackgroundColor3=color
+            end
+        end
+    end
+end
+
+local index=0
+for name,color in pairs(themes) do
+    index=index+1
+    local b=btn(settings,name,39+(index-1)*25,22)
+    b.BackgroundColor3=color
+    b.TextColor3=Color3.new(0,0,0)
+
+    b.MouseButton1Click:Connect(function()
+        setTheme(name)
+    end)
+end
+
+-- ORB DRAG
+local orbDragging=false
+local orbMoved=false
+local orbStart,orbPos
+
+orb.InputBegan:Connect(function(i)
+    if i.UserInputType==Enum.UserInputType.MouseButton1
+    or i.UserInputType==Enum.UserInputType.Touch then
+        orbDragging=true
+        orbMoved=false
+        orbStart=i.Position
+        orbPos=orb.Position
+    end
+end)
+
+U.InputChanged:Connect(function(i)
+    if orbDragging and
+    (i.UserInputType==Enum.UserInputType.MouseMovement
+    or i.UserInputType==Enum.UserInputType.Touch) then
+        local d=i.Position-orbStart
+        if d.Magnitude>4 then orbMoved=true end
+        orb.Position=UDim2.new(
+            orbPos.X.Scale,orbPos.X.Offset+d.X,
+            orbPos.Y.Scale,orbPos.Y.Offset+d.Y
+        )
+    end
+end)
+
+U.InputEnded:Connect(function(i)
+    if i.UserInputType==Enum.UserInputType.MouseButton1
+    or i.UserInputType==Enum.UserInputType.Touch then
+        if orbDragging and not orbMoved then
+            main.Visible=not main.Visible
+            if main.Visible then show("Home") end
+        end
+        orbDragging=false
+    end
+end)
+
+-- HEADER DRAG
+local hDrag,hStart,hPos
+
+header.InputBegan:Connect(function(i)
+    if i.UserInputType==Enum.UserInputType.MouseButton1
+    or i.UserInputType==Enum.UserInputType.Touch then
+        hDrag=true
+        hStart=i.Position
+        hPos=main.Position
+    end
+end)
+
+U.InputChanged:Connect(function(i)
+    if hDrag and
+    (i.UserInputType==Enum.UserInputType.MouseMovement
+    or i.UserInputType==Enum.UserInputType.Touch) then
+        local d=i.Position-hStart
+        main.Position=UDim2.new(
+            hPos.X.Scale,hPos.X.Offset+d.X,
+            hPos.Y.Scale,hPos.Y.Offset+d.Y
+        )
+    end
+end)
+
+U.InputEnded:Connect(function(i)
+    if i.UserInputType==Enum.UserInputType.MouseButton1
+    or i.UserInputType==Enum.UserInputType.Touch then
+        hDrag=false
+    end
+end)
+
+close.MouseButton1Click:Connect(function()
+    main.Visible=false
+end)
+
+-- ==========================================================
+-- COMBAT PAGE
+-- ORIGINAL HITBOX UI AND LOGIC
+-- ==========================================================
+
+-- Keep your original Combat Hitbox section here exactly
+-- as you supplied it. It is intentionally not redesigned
+-- or replaced by the Movement or Settings code.
+
+show("Home")
+
+print("REAPER HUB LOADED")
